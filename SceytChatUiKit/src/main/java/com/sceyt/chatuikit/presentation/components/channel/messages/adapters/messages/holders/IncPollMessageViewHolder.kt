@@ -13,12 +13,12 @@ import com.sceyt.chatuikit.presentation.components.channel.messages.listeners.cl
 import com.sceyt.chatuikit.styles.messages_list.item.MessageItemStyle
 
 class IncPollMessageViewHolder(
-        private val binding: SceytItemIncPollMessageBinding,
-        private val viewPoolReactions: RecyclerView.RecycledViewPool,
-        style: MessageItemStyle,
-        messageListeners: MessageClickListeners.ClickListeners?,
-        displayedListener: ((MessageListItem) -> Unit)?,
-        needMediaDataCallback: ((NeedMediaInfoData) -> Unit)? = null,
+    private val binding: SceytItemIncPollMessageBinding,
+    private val viewPoolReactions: RecyclerView.RecycledViewPool,
+    style: MessageItemStyle,
+    messageListeners: MessageClickListeners.ClickListeners?,
+    displayedListener: ((MessageListItem) -> Unit)?,
+    needMediaDataCallback: ((NeedMediaInfoData) -> Unit)? = null,
 ) : BasePollMessageViewHolder(
     view = binding.root,
     style = style,
