@@ -32,11 +32,11 @@ class IncPollMessageViewHolder(
             setMessageItemStyle()
 
             root.setOnClickListener {
-                messageListeners?.onMessageClick(it, messageListItem as MessageListItem.MessageItem)
+                messageListeners?.onMessageClick(it, requireMessageItem)
             }
 
             root.setOnLongClickListener {
-                messageListeners?.onMessageLongClick(it, messageListItem as MessageListItem.MessageItem)
+                messageListeners?.onMessageLongClick(it, requireMessageItem)
                 return@setOnLongClickListener true
             }
 
@@ -68,7 +68,11 @@ class IncPollMessageViewHolder(
                     setReplyMessageContainer(message, viewReply)
 
                 if (diff.reactionsChanged || diff.edited)
-                    setOrUpdateReactions(item = item, rvReactionsViewStub = rvReactions, viewPool = viewPoolReactions)
+                    setOrUpdateReactions(
+                        item = item,
+                        rvReactionsViewStub = rvReactions,
+                        viewPool = viewPoolReactions
+                    )
 
                 if (diff.pollChanged) {
                     updatePollViews(message.poll)
