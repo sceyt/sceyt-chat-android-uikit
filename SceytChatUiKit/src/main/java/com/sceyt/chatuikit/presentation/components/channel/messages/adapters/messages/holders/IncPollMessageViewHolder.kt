@@ -13,12 +13,12 @@ import com.sceyt.chatuikit.presentation.components.channel.messages.listeners.cl
 import com.sceyt.chatuikit.styles.messages_list.item.MessageItemStyle
 
 class IncPollMessageViewHolder(
-        private val binding: SceytItemIncPollMessageBinding,
-        private val viewPoolReactions: RecyclerView.RecycledViewPool,
-        style: MessageItemStyle,
-        messageListeners: MessageClickListeners.ClickListeners?,
-        displayedListener: ((MessageListItem) -> Unit)?,
-        needMediaDataCallback: ((NeedMediaInfoData) -> Unit)? = null,
+    private val binding: SceytItemIncPollMessageBinding,
+    private val viewPoolReactions: RecyclerView.RecycledViewPool,
+    style: MessageItemStyle,
+    messageListeners: MessageClickListeners.ClickListeners?,
+    displayedListener: ((MessageListItem) -> Unit)?,
+    needMediaDataCallback: ((NeedMediaInfoData) -> Unit)? = null,
 ) : BasePollMessageViewHolder(
     view = binding.root,
     style = style,
@@ -32,11 +32,11 @@ class IncPollMessageViewHolder(
             setMessageItemStyle()
 
             root.setOnClickListener {
-                messageListeners?.onMessageClick(it, messageListItem as MessageListItem.MessageItem)
+                messageListeners?.onMessageClick(it, requireMessageItem)
             }
 
             root.setOnLongClickListener {
-                messageListeners?.onMessageLongClick(it, messageListItem as MessageListItem.MessageItem)
+                messageListeners?.onMessageLongClick(it, requireMessageItem)
                 return@setOnLongClickListener true
             }
 
@@ -68,7 +68,11 @@ class IncPollMessageViewHolder(
                     setReplyMessageContainer(message, viewReply)
 
                 if (diff.reactionsChanged || diff.edited)
-                    setOrUpdateReactions(item = item, rvReactionsViewStub = rvReactions, viewPool = viewPoolReactions)
+                    setOrUpdateReactions(
+                        item = item,
+                        rvReactionsViewStub = rvReactions,
+                        viewPool = viewPoolReactions
+                    )
 
                 if (diff.pollChanged) {
                     updatePollViews(message.poll)
@@ -95,7 +99,7 @@ class IncPollMessageViewHolder(
 
     override val selectMessageView get() = binding.selectView
 
-    override val layoutBubbleConfig: Pair<ViewGroup, Boolean>?
+    override val layoutBubbleConfig: Pair<ViewGroup, Boolean>
         get() = Pair(binding.layoutDetails, false)
 
     override val incoming: Boolean

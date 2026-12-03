@@ -15,7 +15,7 @@ object Config {
 
         //const val version = "2.1.6"
         // const val version = "local"
-        const val version = "2.1.60022-SNAPSHOT"
+        const val version = "2.1.60023-SNAPSHOT"
     }
 
     object ChatConnection {
@@ -27,6 +27,6 @@ object Config {
     }
 
     /** App version */
-    const val versionCode = 70
-    const val versionName = "1.3.5"
+    const val versionCode = 71
+    const val versionName = "1.3.6"
 }
