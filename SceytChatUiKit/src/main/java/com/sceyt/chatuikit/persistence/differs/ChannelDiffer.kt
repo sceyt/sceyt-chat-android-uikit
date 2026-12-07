@@ -82,7 +82,7 @@ fun SceytChannel.diff(other: SceytChannel): ChannelDiff {
     val lastMessageChanged = lastMessage != other.lastMessage
             || lastMessage?.body.equalsIgnoreNull(other.lastMessage?.body).not()
             || lastMessage?.state != other.lastMessage?.state
-            || lastMessage?.bodyAttributes.equalsIgnoreNull(lastMessage?.bodyAttributes).not()
+            || lastMessage?.bodyAttributes.equalsIgnoreNull(other.lastMessage?.bodyAttributes).not()
             || lastMessage?.parentMessage?.body.equalsIgnoreNull(other.lastMessage?.parentMessage?.body).not()
             || lastMessage?.parentMessage?.state != other.lastMessage?.parentMessage?.state
     val pendingReactionChanged = pendingReactions != other.pendingReactions
@@ -106,8 +106,8 @@ fun SceytChannel.diff(other: SceytChannel): ChannelDiff {
         peerBlockedChanged = peerBlockedChanged,
         activityStateChanged = !events.equalsIgnoreNull(other.events),
         membersChanged = membersCountChanged,
-        metadataUpdated = metadata != other.metadata,
-        urlUpdated = uri != other.uri,
+        metadataUpdated = !metadata.equalsIgnoreNull(other.metadata),
+        urlUpdated = !uri.equalsIgnoreNull(other.uri),
         pinStateChanged = pinnedAt != other.pinnedAt,
         autoDeleteStateChanged = autoDeleteEnabled != other.autoDeleteEnabled
     )

@@ -29,6 +29,10 @@ inline fun <reified T> Array<T>?.equalsIgnoreNull(other: Array<T>?): Boolean {
     return (this ?: arrayOf()).contentEquals((other ?: arrayOf()))
 }
 
+internal fun Boolean?.orFalse(): Boolean {
+    return this ?: false
+}
+
 fun <T> List<T>.toArrayList(): ArrayList<T> {
     return ArrayList(this)
 }
