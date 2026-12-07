@@ -3,6 +3,7 @@ package com.sceyt.chatuikit.persistence.differs
 import com.sceyt.chatuikit.data.models.messages.SceytMessage
 import com.sceyt.chatuikit.data.models.messages.SceytPollDetails
 import com.sceyt.chatuikit.persistence.extensions.equalsIgnoreNull
+import com.sceyt.chatuikit.persistence.extensions.orFalse
 import com.sceyt.chatuikit.presentation.extensions.isSelfDestructed
 
 data class MessageDiff(
@@ -26,8 +27,8 @@ data class MessageDiff(
 
     fun hasDifference(): Boolean {
         return edited || bodyChanged || statusChanged || avatarChanged || nameChanged || replyCountChanged
-                || replyContainerChanged || reactionsChanged || showAvatarAndNameChanged || filesChanged
-                || selectionChanged || metadataChanged || pollChanged || pinChanged || isSelfDestructedChanged
+            || replyContainerChanged || reactionsChanged || showAvatarAndNameChanged || filesChanged
+            || selectionChanged || metadataChanged || pollChanged || pinChanged || isSelfDestructedChanged
     }
 
     companion object {
@@ -69,32 +70,32 @@ data class MessageDiff(
 
     override fun toString(): String {
         return "edited: $edited, bodyChanged: $bodyChanged, statusChanged: $statusChanged, avatarChanged: $avatarChanged, " +
-                "nameChanged: $nameChanged, replyCountChanged: $replyCountChanged, reactionsChanged: $reactionsChanged, " +
-                "showAvatarAndNameChanged: $showAvatarAndNameChanged, filesChanged: $filesChanged, selectionChanged: $selectionChanged, " +
-                "metadataChanged: $metadataChanged, pollChanged: $pollChanged, pinChanged: $pinChanged, " +
-                "viewOnceStateChanged: $isSelfDestructedChanged"
+            "nameChanged: $nameChanged, replyCountChanged: $replyCountChanged, reactionsChanged: $reactionsChanged, " +
+            "showAvatarAndNameChanged: $showAvatarAndNameChanged, filesChanged: $filesChanged, selectionChanged: $selectionChanged, " +
+            "metadataChanged: $metadataChanged, pollChanged: $pollChanged, pinChanged: $pinChanged, " +
+            "viewOnceStateChanged: $isSelfDestructedChanged"
     }
 }
 
 fun SceytMessage.diff(other: SceytMessage): MessageDiff {
     return MessageDiff(
         edited = state != other.state,
-        bodyChanged = body != other.body || bodyAttributes != other.bodyAttributes,
+        bodyChanged = body != other.body || !bodyAttributes.equalsIgnoreNull(other.bodyAttributes),
         statusChanged = !incoming && deliveryStatus != other.deliveryStatus,
         avatarChanged = user?.avatarURL.equalsIgnoreNull(other.user?.avatarURL).not(),
         nameChanged = user?.fullName.equalsIgnoreNull(other.user?.fullName).not(),
         replyCountChanged = replyCount != other.replyCount,
         replyContainerChanged = parentMessage != other.parentMessage || parentMessage?.user != other.parentMessage?.user
-                || parentMessage?.state != other.parentMessage?.state || parentMessage?.body != other.parentMessage?.body,
+            || parentMessage?.state != other.parentMessage?.state || parentMessage?.body != other.parentMessage?.body,
         reactionsChanged = messageReactions?.equalsIgnoreNull(other.messageReactions)?.not()
-            ?: other.reactionTotals.isNullOrEmpty().not(),
+            ?: other.messageReactions.isNullOrEmpty().not(),
         showAvatarAndNameChanged = shouldShowAvatarAndName != other.shouldShowAvatarAndName
-                || disabledShowAvatarAndName != other.disabledShowAvatarAndName,
-        filesChanged = attachments?.size != other.attachments?.size,
+            || disabledShowAvatarAndName != other.disabledShowAvatarAndName,
+        filesChanged = attachments.orEmpty().size != other.attachments.orEmpty().size,
         selectionChanged = isSelected != other.isSelected,
-        metadataChanged = metadata != other.metadata,
+        metadataChanged = !metadata.equalsIgnoreNull(other.metadata),
         pollChanged = poll?.pollChanged(other.poll) ?: (other.poll != null),
-        pinChanged = pinDetails?.isPinned != other.pinDetails?.isPinned,
+        pinChanged = pinDetails?.isPinned.orFalse() != other.pinDetails?.isPinned.orFalse(),
         isSelfDestructedChanged = isSelfDestructedChanged(other)
     )
 }
@@ -102,21 +103,21 @@ fun SceytMessage.diff(other: SceytMessage): MessageDiff {
 fun SceytMessage.diffContent(other: SceytMessage): MessageDiff {
     return MessageDiff(
         edited = state != other.state,
-        bodyChanged = body != other.body || bodyAttributes != other.bodyAttributes,
+        bodyChanged = body != other.body || !bodyAttributes.equalsIgnoreNull(other.bodyAttributes),
         statusChanged = !incoming && deliveryStatus != other.deliveryStatus,
         avatarChanged = user?.avatarURL.equalsIgnoreNull(other.user?.avatarURL).not(),
         nameChanged = user?.fullName.equalsIgnoreNull(other.user?.fullName).not(),
         replyCountChanged = replyCount != other.replyCount,
         replyContainerChanged = parentMessage != other.parentMessage || parentMessage?.user != other.parentMessage?.user
-                || parentMessage?.state != other.parentMessage?.state || parentMessage?.body != other.parentMessage?.body,
+            || parentMessage?.state != other.parentMessage?.state || parentMessage?.body != other.parentMessage?.body,
         reactionsChanged = reactionTotals?.equalsIgnoreNull(other.reactionTotals)?.not()
             ?: other.reactionTotals.isNullOrEmpty().not(),
         showAvatarAndNameChanged = false,
-        filesChanged = attachments?.size != other.attachments?.size,
+        filesChanged = attachments.orEmpty().size != other.attachments.orEmpty().size,
         selectionChanged = isSelected != other.isSelected,
-        metadataChanged = metadata != other.metadata,
+        metadataChanged = !metadata.equalsIgnoreNull(other.metadata),
         pollChanged = poll?.pollChanged(other.poll) ?: (other.poll != null),
-        pinChanged = pinDetails?.isPinned != other.pinDetails?.isPinned,
+        pinChanged = pinDetails?.isPinned.orFalse() != other.pinDetails?.isPinned.orFalse(),
         isSelfDestructedChanged = isSelfDestructedChanged(other)
     )
 }

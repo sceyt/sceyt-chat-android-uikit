@@ -27,9 +27,9 @@ data class ChannelDiff(
 ) {
     fun hasDifference(): Boolean {
         return subjectChanged || avatarViewChanged || lastMessageChanged || lastMessageStatusChanged ||
-                messagesClearedAtChanged || unreadCountChanged || muteStateChanged || presenceStateChanged ||
-                markedUsUnreadChanged || lastReadMsdChanged || peerBlockedChanged || activityStateChanged ||
-                membersChanged || metadataUpdated || urlUpdated || pinStateChanged || autoDeleteStateChanged
+            messagesClearedAtChanged || unreadCountChanged || muteStateChanged || presenceStateChanged ||
+            markedUsUnreadChanged || lastReadMsdChanged || peerBlockedChanged || activityStateChanged ||
+            membersChanged || metadataUpdated || urlUpdated || pinStateChanged || autoDeleteStateChanged
     }
 
     companion object {
@@ -79,12 +79,14 @@ fun SceytChannel.diff(other: SceytChannel): ChannelDiff {
     val peer = getPeer()
     val otherPeer = other.getPeer()
     val isDirect = isDirect()
+    val lastMessageParent = lastMessage?.parentMessage
+    val otherLastMessageParent = other.lastMessage?.parentMessage
     val lastMessageChanged = lastMessage != other.lastMessage
-            || lastMessage?.body.equalsIgnoreNull(other.lastMessage?.body).not()
-            || lastMessage?.state != other.lastMessage?.state
-            || lastMessage?.bodyAttributes.equalsIgnoreNull(lastMessage?.bodyAttributes).not()
-            || lastMessage?.parentMessage?.body.equalsIgnoreNull(other.lastMessage?.parentMessage?.body).not()
-            || lastMessage?.parentMessage?.state != other.lastMessage?.parentMessage?.state
+        || lastMessage?.body.equalsIgnoreNull(other.lastMessage?.body).not()
+        || lastMessage?.state != other.lastMessage?.state
+        || lastMessage?.bodyAttributes.equalsIgnoreNull(other.lastMessage?.bodyAttributes).not()
+        || lastMessageParent?.body.equalsIgnoreNull(otherLastMessageParent?.body).not()
+        || lastMessageParent?.state != otherLastMessageParent?.state
     val pendingReactionChanged = pendingReactions != other.pendingReactions
     val userReactionsChanged =
         pendingReactionChanged || newReactions?.maxOfOrNull { it.id } != other.newReactions?.maxOfOrNull { it.id }
@@ -106,8 +108,8 @@ fun SceytChannel.diff(other: SceytChannel): ChannelDiff {
         peerBlockedChanged = peerBlockedChanged,
         activityStateChanged = !events.equalsIgnoreNull(other.events),
         membersChanged = membersCountChanged,
-        metadataUpdated = metadata != other.metadata,
-        urlUpdated = uri != other.uri,
+        metadataUpdated = !metadata.equalsIgnoreNull(other.metadata),
+        urlUpdated = !uri.equalsIgnoreNull(other.uri),
         pinStateChanged = pinnedAt != other.pinnedAt,
         autoDeleteStateChanged = autoDeleteEnabled != other.autoDeleteEnabled
     )
