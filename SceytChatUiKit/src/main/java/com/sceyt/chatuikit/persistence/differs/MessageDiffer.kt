@@ -27,8 +27,8 @@ data class MessageDiff(
 
     fun hasDifference(): Boolean {
         return edited || bodyChanged || statusChanged || avatarChanged || nameChanged || replyCountChanged
-                || replyContainerChanged || reactionsChanged || showAvatarAndNameChanged || filesChanged
-                || selectionChanged || metadataChanged || pollChanged || pinChanged || isSelfDestructedChanged
+            || replyContainerChanged || reactionsChanged || showAvatarAndNameChanged || filesChanged
+            || selectionChanged || metadataChanged || pollChanged || pinChanged || isSelfDestructedChanged
     }
 
     companion object {
@@ -70,10 +70,10 @@ data class MessageDiff(
 
     override fun toString(): String {
         return "edited: $edited, bodyChanged: $bodyChanged, statusChanged: $statusChanged, avatarChanged: $avatarChanged, " +
-                "nameChanged: $nameChanged, replyCountChanged: $replyCountChanged, reactionsChanged: $reactionsChanged, " +
-                "showAvatarAndNameChanged: $showAvatarAndNameChanged, filesChanged: $filesChanged, selectionChanged: $selectionChanged, " +
-                "metadataChanged: $metadataChanged, pollChanged: $pollChanged, pinChanged: $pinChanged, " +
-                "viewOnceStateChanged: $isSelfDestructedChanged"
+            "nameChanged: $nameChanged, replyCountChanged: $replyCountChanged, reactionsChanged: $reactionsChanged, " +
+            "showAvatarAndNameChanged: $showAvatarAndNameChanged, filesChanged: $filesChanged, selectionChanged: $selectionChanged, " +
+            "metadataChanged: $metadataChanged, pollChanged: $pollChanged, pinChanged: $pinChanged, " +
+            "viewOnceStateChanged: $isSelfDestructedChanged"
     }
 }
 
@@ -86,11 +86,11 @@ fun SceytMessage.diff(other: SceytMessage): MessageDiff {
         nameChanged = user?.fullName.equalsIgnoreNull(other.user?.fullName).not(),
         replyCountChanged = replyCount != other.replyCount,
         replyContainerChanged = parentMessage != other.parentMessage || parentMessage?.user != other.parentMessage?.user
-                || parentMessage?.state != other.parentMessage?.state || parentMessage?.body != other.parentMessage?.body,
+            || parentMessage?.state != other.parentMessage?.state || parentMessage?.body != other.parentMessage?.body,
         reactionsChanged = messageReactions?.equalsIgnoreNull(other.messageReactions)?.not()
             ?: other.messageReactions.isNullOrEmpty().not(),
         showAvatarAndNameChanged = shouldShowAvatarAndName != other.shouldShowAvatarAndName
-                || disabledShowAvatarAndName != other.disabledShowAvatarAndName,
+            || disabledShowAvatarAndName != other.disabledShowAvatarAndName,
         filesChanged = attachments.orEmpty().size != other.attachments.orEmpty().size,
         selectionChanged = isSelected != other.isSelected,
         metadataChanged = !metadata.equalsIgnoreNull(other.metadata),
@@ -109,7 +109,7 @@ fun SceytMessage.diffContent(other: SceytMessage): MessageDiff {
         nameChanged = user?.fullName.equalsIgnoreNull(other.user?.fullName).not(),
         replyCountChanged = replyCount != other.replyCount,
         replyContainerChanged = parentMessage != other.parentMessage || parentMessage?.user != other.parentMessage?.user
-                || parentMessage?.state != other.parentMessage?.state || parentMessage?.body != other.parentMessage?.body,
+            || parentMessage?.state != other.parentMessage?.state || parentMessage?.body != other.parentMessage?.body,
         reactionsChanged = reactionTotals?.equalsIgnoreNull(other.reactionTotals)?.not()
             ?: other.reactionTotals.isNullOrEmpty().not(),
         showAvatarAndNameChanged = false,
