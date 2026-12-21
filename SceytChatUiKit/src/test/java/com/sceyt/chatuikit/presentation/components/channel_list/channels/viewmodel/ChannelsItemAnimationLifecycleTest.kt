@@ -66,12 +66,25 @@ class ChannelsItemAnimationLifecycleTest {
         val defaultAnimator = rv.itemAnimator
         rv.animateItemsWhileResumed(activity)
 
-        assertNull(rv.itemAnimator)
+        assertSame(defaultAnimator, rv.itemAnimator)
         controller.start().resume()
         assertSame(defaultAnimator, rv.itemAnimator)
 
         rv.itemAnimator = null
         controller.pause().resume()
+        assertNull(rv.itemAnimator)
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun keepsAnAnimatorClearedBeforeTheScreenIsResumed() {
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).create()
+        val activity = controller.get()
+        val rv = ChannelsRV(activity)
+        rv.animateItemsWhileResumed(activity)
+
+        rv.itemAnimator = null
+        controller.start().resume()
         assertNull(rv.itemAnimator)
         controller.pause().stop().destroy()
     }

@@ -2,7 +2,6 @@ package com.sceyt.chatuikit.extensions
 
 import android.view.ViewTreeObserver
 import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -155,13 +154,8 @@ fun RecyclerView.awaitAnimationEnd(callback: () -> Unit) {
 }
 
 internal fun RecyclerView.animateItemsWhileResumed(owner: LifecycleOwner) {
-    val lifecycle = owner.lifecycle
     var pausedAnimator: RecyclerView.ItemAnimator? = null
-    if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-        pausedAnimator = itemAnimator
-        itemAnimator = null
-    }
-    lifecycle.addObserver(object : DefaultLifecycleObserver {
+    owner.lifecycle.addObserver(object : DefaultLifecycleObserver {
         override fun onResume(owner: LifecycleOwner) {
             if (itemAnimator == null) {
                 itemAnimator = pausedAnimator
