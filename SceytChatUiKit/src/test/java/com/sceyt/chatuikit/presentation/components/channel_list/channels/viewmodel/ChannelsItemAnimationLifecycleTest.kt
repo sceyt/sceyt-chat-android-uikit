@@ -4,10 +4,14 @@ import android.app.Application
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.sceyt.chatuikit.extensions.animateItemsWhileResumed
 import com.sceyt.chatuikit.presentation.components.channel_list.channels.components.ChannelsRV
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -16,6 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -89,6 +94,54 @@ class ChannelsItemAnimationLifecycleTest {
         controller.pause().stop().destroy()
     }
 
+    @Test
+    fun pausingBeforeAPendingMoveStartsNotifiesFinishListeners() {
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        val rv = RecyclerView(activity).apply {
+            layoutManager = LinearLayoutManager(activity)
+            itemAnimator = ChannelsRV(activity).itemAnimator
+        }
+        rv.animateItemsWhileResumed(activity)
+        val adapter = RowsAdapter()
+        rv.adapter = adapter
+        activity.setContentView(rv)
+        rv.layoutRows()
+        adapter.moveFirstRow()
+        rv.layoutRows()
+
+        var finishedCalls = 0
+        rv.itemAnimator?.isRunning { finishedCalls++ }
+        assertEquals("The move should still be pending", 0, finishedCalls)
+
+        controller.pause()
+        assertEquals("Pausing should finish the pending move", 1, finishedCalls)
+
+        controller.resume()
+        adapter.moveFirstRow()
+        rv.layoutRows()
+        rv.itemAnimator?.runPendingAnimations()
+        rv.itemAnimator?.endAnimations()
+        assertEquals("A later move should not call the old listener", 1, finishedCalls)
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun keepsTheAnimatorWhenTheListIsBoundToANewOwner() {
+        val rv = ChannelsRV(RuntimeEnvironment.getApplication())
+        val defaultAnimator = rv.itemAnimator
+        val firstOwner = TestLifecycleOwner()
+        rv.animateItemsWhileResumed(firstOwner)
+        firstOwner.lifecycle.currentState = Lifecycle.State.RESUMED
+        firstOwner.lifecycle.currentState = Lifecycle.State.DESTROYED
+
+        val secondOwner = TestLifecycleOwner()
+        rv.animateItemsWhileResumed(secondOwner)
+        secondOwner.lifecycle.currentState = Lifecycle.State.RESUMED
+
+        assertSame(defaultAnimator, rv.itemAnimator)
+    }
+
     private fun RecyclerView.layoutRows() {
         measure(
             View.MeasureSpec.makeMeasureSpec(500, View.MeasureSpec.EXACTLY),
@@ -99,6 +152,10 @@ class ChannelsItemAnimationLifecycleTest {
 
     private fun RecyclerView.hasTranslatedRows(): Boolean =
         (0 until childCount).any { getChildAt(it).translationY != 0f }
+
+    private class TestLifecycleOwner : LifecycleOwner {
+        override val lifecycle = LifecycleRegistry(this)
+    }
 
     private class RowsAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         private val rows = mutableListOf("First", "Second", "Third")

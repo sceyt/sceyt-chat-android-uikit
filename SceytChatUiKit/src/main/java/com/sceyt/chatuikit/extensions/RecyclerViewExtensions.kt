@@ -156,18 +156,23 @@ fun RecyclerView.awaitAnimationEnd(callback: () -> Unit) {
 internal fun RecyclerView.animateItemsWhileResumed(owner: LifecycleOwner) {
     var pausedAnimator: RecyclerView.ItemAnimator? = null
     owner.lifecycle.addObserver(object : DefaultLifecycleObserver {
-        override fun onResume(owner: LifecycleOwner) {
-            if (itemAnimator == null) {
-                itemAnimator = pausedAnimator
-            }
-            pausedAnimator = null
-        }
+        override fun onResume(owner: LifecycleOwner) = restoreAnimator()
 
         override fun onPause(owner: LifecycleOwner) {
             // The list can remain attached behind another activity. Removing the animator
             // ends pending and running moves and prevents new ones while the screen is paused.
             pausedAnimator = itemAnimator
             itemAnimator = null
+            pausedAnimator?.dispatchAnimationsFinished()
+        }
+
+        override fun onDestroy(owner: LifecycleOwner) = restoreAnimator()
+
+        private fun restoreAnimator() {
+            if (itemAnimator == null) {
+                itemAnimator = pausedAnimator
+            }
+            pausedAnimator = null
         }
     })
 }
