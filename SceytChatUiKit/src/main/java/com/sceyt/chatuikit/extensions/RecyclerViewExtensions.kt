@@ -139,7 +139,7 @@ fun RecyclerView.centerVisibleItemPosition(): Int {
 
 fun RecyclerView.checkIsNotVisibleItem(position: Int): Boolean {
     return ((layoutManager as LinearLayoutManager).findFirstVisibleItemPosition() > position
-            || (layoutManager as LinearLayoutManager).findLastVisibleItemPosition() < position)
+        || (layoutManager as LinearLayoutManager).findLastVisibleItemPosition() < position)
 }
 
 
@@ -176,8 +176,8 @@ fun RecyclerView.awaitToScrollFinish(position: Int, callback: (Int) -> Unit) {
 }
 
 inline fun RecyclerView.addRVScrollListener(
-        crossinline onScrollStateChanged: (recyclerView: RecyclerView, newState: Int) -> Unit = { _, _ -> },
-        crossinline onScrolled: (recyclerView: RecyclerView, dx: Int, dy: Int) -> Unit = { _, _, _ -> },
+    crossinline onScrollStateChanged: (recyclerView: RecyclerView, newState: Int) -> Unit = { _, _ -> },
+    crossinline onScrolled: (recyclerView: RecyclerView, dx: Int, dy: Int) -> Unit = { _, _, _ -> },
 ) {
     addOnScrollListener(object : RecyclerView.OnScrollListener() {
         override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
@@ -212,7 +212,7 @@ fun DiffUtil.DiffResult.dispatchUpdatesToSafety(recyclerView: RecyclerView) {
 }
 
 suspend fun DiffUtil.DiffResult.dispatchUpdatesToSafetySuspend(
-        recyclerView: RecyclerView,
+    recyclerView: RecyclerView,
 ) = suspendCancellableCoroutine {
     recyclerView.adapter?.let { adapter ->
         recyclerView.post {
@@ -226,15 +226,15 @@ suspend fun DiffUtil.DiffResult.dispatchUpdatesToSafetySuspend(
 
 fun RecyclerView.getChildTopByPosition(position: Int): Int {
     val layoutManager = layoutManager
-            ?: return -1
+        ?: return -1
     val childView = layoutManager.findViewByPosition(position)
-            ?: return -1 // View for the position is not currently laid out or doesn't exist
+        ?: return -1 // View for the position is not currently laid out or doesn't exist
     return layoutManager.getDecoratedTop(childView)
 }
 
 fun RecyclerView.isThePositionVisible(position: Int): Boolean {
     val layoutManager = layoutManager
-            ?: return false
+        ?: return false
     val firstVisiblePosition = (layoutManager as LinearLayoutManager).findFirstVisibleItemPosition()
     val lastVisiblePosition = layoutManager.findLastVisibleItemPosition()
     return position in firstVisiblePosition..lastVisiblePosition
