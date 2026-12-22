@@ -136,10 +136,11 @@
             android:contentDescription="@string/sceyt_cd_open_incoming_file_message"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            app:layout_constraintBottom_toBottomOf="@+id/filePreviewContainer"
+            android:layout_marginVertical="8dp"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/filePreviewContainer" />
+            app:layout_constraintTop_toBottomOf="@+id/messageBody" />
 
         <FrameLayout
             android:id="@+id/filePreviewContainer"
@@ -192,16 +193,19 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="12dp"
+            android:layout_marginTop="8dp"
             android:ellipsize="middle"
             android:singleLine="true"
             android:textColor="@color/sceyt_color_text_primary"
             android:textSize="@dimen/mediumTextSize"
             android:textStyle="bold"
             app:layout_constrainedWidth="true"
+            app:layout_constraintBottom_toTopOf="@+id/tvFileSize"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0"
             app:layout_constraintStart_toEndOf="@+id/filePreviewContainer"
-            app:layout_constraintTop_toTopOf="@+id/filePreviewContainer"
+            app:layout_constraintTop_toBottomOf="@+id/messageBody"
+            app:layout_constraintVertical_chainStyle="packed"
             tools:text="Montagabold.pdf" />
 
         <androidx.appcompat.widget.AppCompatTextView
@@ -209,6 +213,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="5dp"
+            android:layout_marginBottom="8dp"
             android:layout_marginEnd="4dp"
             android:ellipsize="end"
             android:includeFontPadding="false"
@@ -216,6 +221,7 @@
             android:textColor="@color/sceyt_color_text_secondary"
             android:textSize="@dimen/tinyTextSize"
             app:layout_constrainedWidth="true"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/messageDate"
             app:layout_constraintHorizontal_bias="0"
             app:layout_constraintStart_toStartOf="@+id/tvFileName"

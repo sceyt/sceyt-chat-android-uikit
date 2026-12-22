@@ -1,6 +1,8 @@
 package com.sceyt.chatuikit.extensions
 
 import android.view.ViewTreeObserver
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSmoothScroller
@@ -139,7 +141,7 @@ fun RecyclerView.centerVisibleItemPosition(): Int {
 
 fun RecyclerView.checkIsNotVisibleItem(position: Int): Boolean {
     return ((layoutManager as LinearLayoutManager).findFirstVisibleItemPosition() > position
-            || (layoutManager as LinearLayoutManager).findLastVisibleItemPosition() < position)
+        || (layoutManager as LinearLayoutManager).findLastVisibleItemPosition() < position)
 }
 
 
@@ -149,6 +151,30 @@ fun RecyclerView.awaitAnimationEnd(callback: () -> Unit) {
             callback.invoke()
         else itemAnimator?.isRunning { callback.invoke() }
     }
+}
+
+internal fun RecyclerView.animateItemsWhileResumed(owner: LifecycleOwner) {
+    var pausedAnimator: RecyclerView.ItemAnimator? = null
+    owner.lifecycle.addObserver(object : DefaultLifecycleObserver {
+        override fun onResume(owner: LifecycleOwner) = restoreAnimator()
+
+        override fun onPause(owner: LifecycleOwner) {
+            // The list can remain attached behind another activity. Removing the animator
+            // ends pending and running moves and prevents new ones while the screen is paused.
+            pausedAnimator = itemAnimator
+            itemAnimator = null
+            pausedAnimator?.dispatchAnimationsFinished()
+        }
+
+        override fun onDestroy(owner: LifecycleOwner) = restoreAnimator()
+
+        private fun restoreAnimator() {
+            if (itemAnimator == null) {
+                itemAnimator = pausedAnimator
+            }
+            pausedAnimator = null
+        }
+    })
 }
 
 fun RecyclerView.awaitToScrollFinish(position: Int, callback: (Int) -> Unit) {
@@ -176,8 +202,8 @@ fun RecyclerView.awaitToScrollFinish(position: Int, callback: (Int) -> Unit) {
 }
 
 inline fun RecyclerView.addRVScrollListener(
-        crossinline onScrollStateChanged: (recyclerView: RecyclerView, newState: Int) -> Unit = { _, _ -> },
-        crossinline onScrolled: (recyclerView: RecyclerView, dx: Int, dy: Int) -> Unit = { _, _, _ -> },
+    crossinline onScrollStateChanged: (recyclerView: RecyclerView, newState: Int) -> Unit = { _, _ -> },
+    crossinline onScrolled: (recyclerView: RecyclerView, dx: Int, dy: Int) -> Unit = { _, _, _ -> },
 ) {
     addOnScrollListener(object : RecyclerView.OnScrollListener() {
         override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
@@ -212,7 +238,7 @@ fun DiffUtil.DiffResult.dispatchUpdatesToSafety(recyclerView: RecyclerView) {
 }
 
 suspend fun DiffUtil.DiffResult.dispatchUpdatesToSafetySuspend(
-        recyclerView: RecyclerView,
+    recyclerView: RecyclerView,
 ) = suspendCancellableCoroutine {
     recyclerView.adapter?.let { adapter ->
         recyclerView.post {
@@ -226,15 +252,15 @@ suspend fun DiffUtil.DiffResult.dispatchUpdatesToSafetySuspend(
 
 fun RecyclerView.getChildTopByPosition(position: Int): Int {
     val layoutManager = layoutManager
-            ?: return -1
+        ?: return -1
     val childView = layoutManager.findViewByPosition(position)
-            ?: return -1 // View for the position is not currently laid out or doesn't exist
+        ?: return -1 // View for the position is not currently laid out or doesn't exist
     return layoutManager.getDecoratedTop(childView)
 }
 
 fun RecyclerView.isThePositionVisible(position: Int): Boolean {
     val layoutManager = layoutManager
-            ?: return false
+        ?: return false
     val firstVisiblePosition = (layoutManager as LinearLayoutManager).findFirstVisibleItemPosition()
     val lastVisiblePosition = layoutManager.findLastVisibleItemPosition()
     return position in firstVisiblePosition..lastVisiblePosition
