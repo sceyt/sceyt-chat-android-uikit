@@ -4,7 +4,6 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.sceyt.chatuikit.SceytChatUIKit
 import com.sceyt.chatuikit.data.managers.channel.ChannelEventManager
-import com.sceyt.chatuikit.extensions.animateItemsWhileResumed
 import com.sceyt.chatuikit.persistence.extensions.getPeer
 import com.sceyt.chatuikit.presentation.components.channel.header.helpers.ChannelEventChangeHelper
 import com.sceyt.chatuikit.presentation.components.channel_list.channels.ChannelListView
@@ -19,7 +18,6 @@ import java.util.concurrent.ConcurrentHashMap
 @JvmName("bind")
 fun ChannelsViewModel.bind(channelListView: ChannelListView, lifecycleOwner: LifecycleOwner) {
     val lifecycleScope = lifecycleOwner.lifecycleScope
-    channelListView.getChannelsRv().animateItemsWhileResumed(lifecycleOwner)
     val channelEventHelpersMap by lazy { ConcurrentHashMap<Long, ChannelEventChangeHelper>() }
 
     state
