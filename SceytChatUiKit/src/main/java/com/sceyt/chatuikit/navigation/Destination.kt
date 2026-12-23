@@ -130,6 +130,10 @@ sealed class Destination {
      * When an Activity context and [sourceView] are available, this destination uses the
      * search shared element transition. Otherwise it falls back to the default UIKit
      * slide-in-right transition.
+     *
+     * The search screen animates the shared element. The Activity's own
+     * `sharedElementExitTransition` is cleared, because the platform default also captures
+     * unrelated views and can leave list rows displaced when they move while search opens.
      */
     open class GlobalSearch(
         val sourceView: View? = null,
@@ -142,6 +146,7 @@ sealed class Destination {
             val activity = context as? Activity
             val view = sourceView
             return if (activity != null && view != null) {
+                activity.window.sharedElementExitTransition = null
                 ActivityOptionsCompat.makeSceneTransitionAnimation(
                     activity,
                     view,
